@@ -1,33 +1,35 @@
 #include <stdio.h>
 #include <unistd.h>
+#include <string.h>
+#include <stdlib.h>
 #include <sys/wait.h>
 
 
 int main(){
-    pid_t pid;
     int fd[2];
-    pipe(fd);
+   
+    char buffer[1000];
+    char *s2 = "Hello my name is irfan";
 
-    pid = fork();
-
-    if(pid == 0){
-        //child
-        close(fd[1]);
-
-        char buffer[20];
-        read(fd[0],buffer,5);
-
-        buffer[5] = '\0';
-        printf("child recieved: %s\n",buffer);
-        close(fd[0]);
+    if(pipe(fd) == -1){
+        perror("pipe");
+        return 1;
     }
 
-    else{
-        //parent
-        close(fd[0]);
-        write(fd[1],"Hello",5);
-        close(fd[1]);
-        wait(NULL);
-        
+    write(fd[1],s2,strlen(s2));
+
+    ssize_t i = read(fd[0],buffer,sizeof(buffer)-1);
+
+
+    if(i == 1){
+        perror("read");
+        return 1;
     }
+
+    buffer[i] = '\0';
+
+    printf("Read %zd bytes from pipe ' %s'\n",i,buffer);
+    close(fd[0]);
+    close(fd[1]);
+
 }
