@@ -15,7 +15,7 @@ int main(){
         perror("pipe");
         return 1;
     }
-
+    
     write(fd[1],s2,strlen(s2));
 
     ssize_t i = read(fd[0],buffer,sizeof(buffer)-1);
