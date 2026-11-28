@@ -1,14 +1,18 @@
 #include <stdio.h>
 #include <unistd.h>
 
-int main()
-{
-    if (fork() == 0)
-    {
-        printf("Child finished\n");
+int main(){
+    pid_t pid = fork();
+
+    if(pid == 0){
+        printf("Child terminating");
         return 0;
     }
+    else if(pid > 0){
+        sleep(60);
+        printf("Parent terminating\n");
+    }
 
-    sleep(30);
     return 0;
+   
 }
